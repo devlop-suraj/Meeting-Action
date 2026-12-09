@@ -877,8 +877,46 @@ const recStartBtn = document.getElementById("rec-start-btn");
 const recStatusEl = document.getElementById("rec-status");
 if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
   recStartBtn.disabled = true;
-  recStatusEl.textContent = "Mic requires HTTPS or localhost — use Upload Audio on HTTP.";
+  recStatusEl.textContent = "Live mic needs HTTPS or localhost — drag & drop or upload audio on the right.";
 }
+
+const dropzone = document.getElementById("upload-dropzone");
+const mtgFileInput = document.getElementById("mtg-file");
+const uploadFileLabel = document.getElementById("upload-file-name");
+
+function updateSelectedFileLabel(file) {
+  if (!file) {
+    uploadFileLabel.textContent = "WAV, MP3, M4A, OGG, FLAC, WEBM · up to 30 min";
+    return;
+  }
+  const mb = (file.size / (1024 * 1024)).toFixed(2);
+  uploadFileLabel.textContent = `Selected: ${file.name} (${mb} MB)`;
+}
+
+mtgFileInput.addEventListener("change", () => {
+  updateSelectedFileLabel(mtgFileInput.files[0]);
+});
+
+dropzone.addEventListener("dragover", (e) => {
+  e.preventDefault();
+  dropzone.classList.add("is-dragover");
+});
+
+dropzone.addEventListener("dragleave", () => {
+  dropzone.classList.remove("is-dragover");
+});
+
+dropzone.addEventListener("drop", (e) => {
+  e.preventDefault();
+  dropzone.classList.remove("is-dragover");
+  const dropped = e.dataTransfer?.files?.[0];
+  if (dropped) {
+    const dt = new DataTransfer();
+    dt.items.add(dropped);
+    mtgFileInput.files = dt.files;
+    updateSelectedFileLabel(dropped);
+  }
+});
 
 recStartBtn.addEventListener("click", async () => {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {

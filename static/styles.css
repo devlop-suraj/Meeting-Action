@@ -700,7 +700,8 @@ input[type="date"].date-pill {
 .rec-studio-controls { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 .rec-timer { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.74rem; color: var(--text-muted); }
 .studio-card { border: 1px solid rgba(24, 24, 27, 0.08); border-radius: 12px; padding: 0.75rem; background: rgba(255, 255, 255, 0.9); display: flex; flex-direction: column; gap: 0.45rem; }
-.upload-zone { border-style: dashed; border-color: var(--violet-border); background: rgba(238, 242, 255, 0.35); }
+.upload-zone { border-style: dashed; border-color: var(--violet-border); background: rgba(238, 242, 255, 0.35); transition: background-color 0.15s ease, border-color 0.15s ease; }
+.upload-zone.is-dragover { background: var(--violet-soft); border-color: var(--violet); }
 .file-input-curved { font-size: 0.76rem; color: var(--text-secondary); }
 
 input[type="text"],
