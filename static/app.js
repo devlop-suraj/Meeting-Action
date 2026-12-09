@@ -132,7 +132,7 @@ window.toggleGroupExpand = function (groupKey) {
 };
 
 async function fetchState() {
-  const res = await fetch("/api/state");
+  const res = await fetch("api/state");
   const data = await res.json();
   state.apiConfigured = data.api_configured;
   state.meetings = data.meetings || [];
@@ -676,7 +676,7 @@ window.openEditTask = function (taskId) {
 };
 
 window.completeTask = async function (taskId) {
-  await fetch(`/api/tasks/${taskId}`, {
+  await fetch(`api/tasks/${taskId}`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ status: "completed" }),
@@ -688,7 +688,7 @@ window.renameSpeaker = async function (meetingId) {
   const old_label = document.getElementById("old-speaker-select").value;
   const new_label = document.getElementById("new-speaker-input").value.trim();
   if (!new_label) return;
-  await fetch(`/api/meetings/${meetingId}/rename-speaker`, {
+  await fetch(`api/meetings/${meetingId}/rename-speaker`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ old_label, new_label }),
@@ -697,7 +697,7 @@ window.renameSpeaker = async function (meetingId) {
 };
 
 window.retryIndexing = async function (meetingId) {
-  const res = await fetch(`/api/meetings/${meetingId}/retry-indexing`, { method: "POST" });
+  const res = await fetch(`api/meetings/${meetingId}/retry-indexing`, { method: "POST" });
   if (!res.ok) {
     const err = await res.json();
     alert(err.error || "Retry indexing failed");
@@ -712,7 +712,7 @@ window.retryProcessing = async function (meetingId) {
   fd.append("title", mtg.title);
   fd.append("meeting_date", mtg.meeting_date);
   fd.append("existing_meeting_id", meetingId);
-  const res = await fetch("/api/meetings/process", { method: "POST", body: fd });
+  const res = await fetch("api/meetings/process", { method: "POST", body: fd });
   if (!res.ok) {
     const err = await res.json();
     alert(err.error || "Retry processing failed");
@@ -723,7 +723,7 @@ window.retryProcessing = async function (meetingId) {
 window.listenAnswer = async function (msgIndex) {
   const msg = state.chatMessages[msgIndex];
   if (!msg) return;
-  const res = await fetch("/api/tts", {
+  const res = await fetch("api/tts", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ text: msg.content }),
@@ -753,7 +753,7 @@ window.askQuestion = async function (question) {
 
   const startedAt = performance.now();
   try {
-    const res = await fetch("/api/chat/stream", {
+    const res = await fetch("api/chat/stream", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ question }),
@@ -830,7 +830,7 @@ document.querySelectorAll(".crm-tab").forEach((btn) => {
 });
 
 document.getElementById("load-demo-btn").addEventListener("click", async () => {
-  await fetch("/api/demo", { method: "POST" });
+  await fetch("api/demo", { method: "POST" });
   await fetchState();
 });
 
@@ -847,7 +847,7 @@ document.getElementById("edit-task-form").addEventListener("submit", async (e) =
   const taskId = document.getElementById("edit-task-id").value;
   const assignee = document.getElementById("edit-task-assignee").value;
   const due_date = document.getElementById("edit-task-due").value;
-  await fetch(`/api/tasks/${taskId}`, {
+  await fetch(`api/tasks/${taskId}`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ assignee, due_date }),
@@ -862,7 +862,7 @@ document.getElementById("add-event-form").addEventListener("submit", async (e) =
   const event_date = document.getElementById("ev-date").value;
   const event_time = document.getElementById("ev-time").value.trim();
   const notes = document.getElementById("ev-notes").value.trim();
-  await fetch("/api/events", {
+  await fetch("api/events", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ title, event_date, event_time, notes }),
@@ -943,7 +943,7 @@ document.getElementById("add-meeting-form").addEventListener("submit", async (e)
   statusEl.textContent = "Transcribing, extracting tasks, and indexing...";
   document.getElementById("process-mtg-btn").disabled = true;
   try {
-    const res = await fetch("/api/meetings/process", { method: "POST", body: fd });
+    const res = await fetch("api/meetings/process", { method: "POST", body: fd });
     const data = await res.json();
     if (!res.ok) {
       errEl.textContent = data.error || "Processing failed.";
