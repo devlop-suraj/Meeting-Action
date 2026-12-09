@@ -873,7 +873,20 @@ document.getElementById("add-event-form").addEventListener("submit", async (e) =
   await fetchState();
 });
 
-document.getElementById("rec-start-btn").addEventListener("click", async () => {
+const recStartBtn = document.getElementById("rec-start-btn");
+const recStatusEl = document.getElementById("rec-status");
+if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+  recStartBtn.disabled = true;
+  recStatusEl.textContent = "Mic requires HTTPS or localhost — use Upload Audio on HTTP.";
+}
+
+recStartBtn.addEventListener("click", async () => {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    const errEl = document.getElementById("process-error");
+    errEl.textContent = "Browser microphone recording requires HTTPS or localhost. Please upload an audio file instead.";
+    errEl.classList.remove("hidden");
+    return;
+  }
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     state.recordedChunks = [];
@@ -904,7 +917,9 @@ document.getElementById("rec-start-btn").addEventListener("click", async () => {
       document.getElementById("rec-status").textContent = `Recording ${fmtSecs(state.recSeconds)}`;
     }, 1000);
   } catch (err) {
-    alert(`Microphone access failed: ${err.message}`);
+    const errEl = document.getElementById("process-error");
+    errEl.textContent = `Microphone access failed: ${err.message}`;
+    errEl.classList.remove("hidden");
   }
 });
 
